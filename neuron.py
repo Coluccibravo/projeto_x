@@ -1,7 +1,7 @@
 # glutamato exita o soma --Excitatório
 # GABA diminui a atividade neuronal --Inibitório
 
-
+import random
 
 
 
@@ -38,9 +38,9 @@ class Soma:
         self.cl = self.receptor_gaba(cl)
 
     def calcular_resposta(self):
-        if self.na > self.cl:
+        if self.na >= self.cl:  # permite disparar quando glutamato é igual ou maior
             return 1
-        elif self.na < self.cl:
+        else:
             return 0
 
 
@@ -69,10 +69,16 @@ class Sinapticos:
         self.potencial_acao = 0
 
     def enviar_neurotransmissores(self, potencial):
+        self.neurotransmissores = [0, 0]  # zera antes de usar
         if potencial == 1:
-            self.neurotransmissores[0] = 10
+        # exemplo: glutamato em quantidade aleatória entre 5 e 15
+            self.neurotransmissores[0] = random.randint(5, 15)
+        # gaba pode ser zero ou pequeno
+            self.neurotransmissores[1] = random.randint(0, 5)
         else:
-            self.neurotransmissores[1] = 10
+        # se sem potencial, gaba em maior quantidade e glutamato baixo
+            self.neurotransmissores[1] = random.randint(5, 15)
+            self.neurotransmissores[0] = random.randint(0, 5)
         return self.neurotransmissores
 
 class Neuron:
@@ -84,33 +90,28 @@ class Neuron:
         self.axonio = Axonio()
         self.sinapticos = Sinapticos()
 
-    def criar_neuronio(self, neurotransmissores):
-        novo_neuronio = Neuron("N2")
+    @staticmethod
+    def criar_neuronio_primario(nome, neurotransmissores):
+        novo_neuronio = Neuron(nome)
         novo_neuronio.dendritos.recebe_entrada(neurotransmissores[0], neurotransmissores[1])
         novo_neuronio.soma.receber_entrada(neurotransmissores[0], neurotransmissores[1])
         novo_neuronio.axonio.gerar_potencial(novo_neuronio.soma.calcular_resposta())
         novo_neuronio.sinapticos.enviar_neurotransmissores(novo_neuronio.axonio.enviar_potencial())
         return novo_neuronio
     
+    def definir_neurotransmissores(self, neurotransmissores):
+        self.dendritos.recebe_entrada(neurotransmissores[0], neurotransmissores[1])
+        self.soma.receber_entrada(neurotransmissores[0], neurotransmissores[1])
+        resposta = self.soma.calcular_resposta()
+        self.axonio.gerar_potencial(resposta)
+        # Atualiza neurotransmissores do sináptico com o novo potencial
+        self.sinapticos.enviar_neurotransmissores(self.axonio.enviar_potencial())
+    
     def printar_neuronio(self):
         print(f"Nome: {self.name}")
         print(f"Dendritos: {self.dendritos.enviar_entrada()}")
         print(f"Soma: {self.soma.na}, {self.soma.cl}")
         print(f"Axônio: {self.axonio.potencial_acao}")
-        print(f"Sinápticos: {self.sinapticos.enviar_neurotransmissores()}")
+        print(f"Sinápticos: {self.sinapticos.enviar_neurotransmissores(self.axonio.enviar_potencial())}")
 
 
-
-    def printar_neuronio(self):
-        print(f"Nome: {self.name}")
-        print(f"Dendritos: {self.dendritos.enviar_entrada()}")
-        print(f"Soma: {self.soma.na}, {self.soma.cl}")
-        print(f"Axônio: {self.axonio.potencial_acao}")
-        print(f"Sinápticos: {self.sinapticos.neurotransmissores}")
-
-
-
-
-
-n = Neuron.criar_neuronio("n1", [5, 10])
-n.printar_neuronio()
